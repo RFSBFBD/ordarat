@@ -32,6 +32,11 @@ interface BranchDraft {
         <h2 class="title">{{ t.businessOnboarding.title }}</h2>
         <p class="desc">{{ t.businessOnboarding.desc }}</p>
 
+        <div class="section-head">
+          <span class="section-num">١</span>
+          <div><strong>عن نشاطك</strong><small>الاسم واللوجو ونوع النشاط. ده اللي بيظهر للزباين.</small></div>
+        </div>
+
         <div class="form-group">
           <label class="label">{{ t.businessOnboarding.nameLabel }} *</label>
           <input
@@ -85,6 +90,11 @@ interface BranchDraft {
           <span *ngIf="showErrors && !type" class="error-text">{{ t.businessOnboarding.typeRequired }}</span>
         </div>
 
+        <div class="section-head">
+          <span class="section-num">٢</span>
+          <div><strong>التواصل والمكان</strong><small>التليفون بيظهر للإدارة بس. العنوان والمنطقة جوه قنا.</small></div>
+        </div>
+
         <div class="form-group">
           <label class="label phone-label">
             <app-icon name="phone" [size]="16" />
@@ -129,6 +139,27 @@ interface BranchDraft {
           <span *ngIf="showErrors && !address" class="error-text">
             {{ t.businessOnboarding.addressRequired }}
           </span>
+        </div>
+
+        <div class="location-box">
+          <div class="loc-status" [class.success]="hasLocation">
+            <span class="loc-line">
+              <app-icon name="map-pin" [size]="16" />
+              {{ hasLocation ? t.businessOnboarding.locationShared : t.businessOnboarding.locationRequired }}
+            </span>
+          </div>
+          <button type="button" class="btn btn-location" [disabled]="isLocating" (click)="requestLocation()">
+            {{ isLocating ? t.customer.geolocation.locating : t.businessOnboarding.locationBtn }}
+          </button>
+          <div *ngIf="locationError" class="location-error-box">
+            <p>{{ locationError }}</p>
+            <small>{{ t.customer.geolocation.deniedHelp }}</small>
+          </div>
+        </div>
+
+        <div class="section-head">
+          <span class="section-num">٣</span>
+          <div><strong>المواعيد والفروع</strong><small>ميعاد الفتح والإغلاق، والسجل التجاري لو عندك، وفروعك.</small></div>
         </div>
 
         <div class="form-group">
@@ -191,22 +222,6 @@ interface BranchDraft {
           </span>
         </div>
 
-        <div class="location-box">
-          <div class="loc-status" [class.success]="hasLocation">
-            <span class="loc-line">
-              <app-icon name="map-pin" [size]="16" />
-              {{ hasLocation ? t.businessOnboarding.locationShared : t.businessOnboarding.locationRequired }}
-            </span>
-          </div>
-          <button type="button" class="btn btn-location" [disabled]="isLocating" (click)="requestLocation()">
-            {{ isLocating ? t.customer.geolocation.locating : t.businessOnboarding.locationBtn }}
-          </button>
-          <div *ngIf="locationError" class="location-error-box">
-            <p>{{ locationError }}</p>
-            <small>{{ t.customer.geolocation.deniedHelp }}</small>
-          </div>
-        </div>
-
         <div *ngIf="submitError" class="error-box">{{ submitError }}</div>
 
         <button class="btn btn-submit" [disabled]="isSaving" (click)="submit()">
@@ -218,6 +233,10 @@ interface BranchDraft {
   styles: [
     ONBOARDING_STYLES +
       `
+      .section-head { display: flex; align-items: center; gap: 0.7rem; margin: 1.6rem 0 1rem; padding-top: 1.1rem; border-top: 1px solid var(--color-border); }
+      .section-head:first-of-type { margin-top: 0.5rem; padding-top: 0; border-top: 0; }
+      .section-num { width: 34px; height: 34px; border-radius: 50%; background: var(--color-primary); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; flex-shrink: 0; }
+      .section-head small { display: block; color: var(--color-text-muted); font-size: 0.8rem; margin-top: 2px; }
       .logo-row { display: flex; align-items: center; gap: 1rem; }
       .logo-preview {
         width: 88px; height: 88px; border-radius: 20px; overflow: hidden; flex-shrink: 0;

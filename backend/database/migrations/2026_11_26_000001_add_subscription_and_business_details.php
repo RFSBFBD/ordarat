@@ -16,19 +16,36 @@ return new class extends Migration
 {
     public function up(): void
     {
+        // Guarded so a second run (or a race between two cold starts) is harmless.
+        $freshSubscription = ! Schema::hasColumn('stores', 'subscription_starts_at');
+
         Schema::table('stores', function (Blueprint $table) {
-            $table->date('subscription_starts_at')->nullable();
-            $table->date('subscription_ends_at')->nullable();
-            $table->string('commercial_register', 60)->nullable();
+            if (! Schema::hasColumn('stores', 'subscription_starts_at')) {
+                $table->date('subscription_starts_at')->nullable();
+            }
+            if (! Schema::hasColumn('stores', 'subscription_ends_at')) {
+                $table->date('subscription_ends_at')->nullable();
+            }
+            if (! Schema::hasColumn('stores', 'commercial_register')) {
+                $table->string('commercial_register', 60)->nullable();
+            }
         });
 
         Schema::table('merchant_applications', function (Blueprint $table) {
-            $table->string('opens_at', 5)->nullable();
-            $table->string('closes_at', 5)->nullable();
-            $table->string('commercial_register', 60)->nullable();
+            if (! Schema::hasColumn('merchant_applications', 'opens_at')) {
+                $table->string('opens_at', 5)->nullable();
+            }
+            if (! Schema::hasColumn('merchant_applications', 'closes_at')) {
+                $table->string('closes_at', 5)->nullable();
+            }
+            if (! Schema::hasColumn('merchant_applications', 'commercial_register')) {
+                $table->string('commercial_register', 60)->nullable();
+            }
         });
 
-        DB::table('stores')->update(['subscription_starts_at' => now()->toDateString()]);
+        if ($freshSubscription) {
+            DB::table('stores')->update(['subscription_starts_at' => now()->toDateString()]);
+        }
     }
 
     public function down(): void
