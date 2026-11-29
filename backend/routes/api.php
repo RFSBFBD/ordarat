@@ -42,7 +42,7 @@ Route::get('/pending-businesses/{application}/logo', [StoreController::class, 'p
 Route::post('/checkout/quote', [CheckoutController::class, 'quote']);
 
 // Firebase Token to App Session Exchange
-Route::post('/auth/session', [AuthController::class, 'session']);
+Route::post('/auth/session', [AuthController::class, 'session'])->middleware('throttle:auth_session');
 
 // Protected Endpoints (Firebase ID Token or App Session Token)
 Route::middleware('firebase.auth')->group(function () {

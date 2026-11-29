@@ -26,6 +26,9 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->append(SecurityHeadersMiddleware::class);
+        $middleware->api(append: [ThrottleRequests::class.':api']);
+        // Authenticate before throttling so per-user limiters see the user.
+        $middleware->prependToPriorityList(before: ThrottleRequests::class, prepend: FirebaseAuthMiddleware::class);
         $middleware->alias([
             'firebase.auth' => FirebaseAuthMiddleware::class,
             'role' => EnsureRoleMiddleware::class,

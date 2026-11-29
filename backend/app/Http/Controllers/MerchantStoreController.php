@@ -46,7 +46,7 @@ class MerchantStoreController extends Controller
 
         $validated = $request->validate([
             'name' => 'sometimes|string|max:255',
-            'image_url' => 'nullable|string|max:500',
+            'image_url' => ['nullable', 'string', 'max:500', 'regex:#^(https://|/storage/)#i'],
             'is_accepting_orders' => 'sometimes|boolean',
             'working_hours' => 'nullable|array',
         ]);
