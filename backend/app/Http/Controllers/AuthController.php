@@ -65,11 +65,13 @@ class AuthController extends Controller
                 'error' => ['code' => $e->errorCode, 'message' => $e->getMessage()],
             ], $e->status);
         } catch (Exception $e) {
+            report($e);
+
             return response()->json([
                 'success' => false,
                 'error' => [
                     'code' => 'INVALID_TOKEN',
-                    'message' => 'رمز الدخول غير صالح: '.$e->getMessage(),
+                    'message' => 'رمز الدخول غير صالح أو منتهي الصلاحية',
                 ],
             ], 401);
         }

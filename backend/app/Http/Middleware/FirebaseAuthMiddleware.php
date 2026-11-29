@@ -109,11 +109,13 @@ class FirebaseAuthMiddleware
                 'error' => ['code' => $e->errorCode, 'message' => $e->getMessage()],
             ], $e->status);
         } catch (Exception $e) {
+            report($e);
+
             return response()->json([
                 'success' => false,
                 'error' => [
                     'code' => 'INVALID_TOKEN',
-                    'message' => 'رمز الدخول غير صالح أو منتهي الصلاحية: '.$e->getMessage(),
+                    'message' => 'رمز الدخول غير صالح أو منتهي الصلاحية',
                 ],
             ], 401);
         }

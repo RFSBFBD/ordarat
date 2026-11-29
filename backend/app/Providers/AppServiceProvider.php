@@ -31,6 +31,11 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinute(60)->by($request->user()?->id ?: $request->ip());
         });
 
+        // Session exchange is unauthenticated, so limit it per IP.
+        RateLimiter::for('auth_session', function (Request $request) {
+            return Limit::perMinute(20)->by('auth-session:'.$request->ip());
+        });
+
         // Checkout / Order Submission Rate Limiter
         RateLimiter::for('order_submission', function (Request $request) {
             $limitPerMinute = (int) SystemSetting::get(
@@ -38,7 +43,7 @@ class AppServiceProvider extends ServiceProvider
                 config('ordarat.order_rate_limit_per_minute', 5)
             );
 
-            $identifier = $request->bearerToken() ?: ($request->user()?->id ?: $request->ip());
+            $identifier = $request->user()?->id ?: $request->ip();
 
             return Limit::perMinute($limitPerMinute)->by($identifier);
         });

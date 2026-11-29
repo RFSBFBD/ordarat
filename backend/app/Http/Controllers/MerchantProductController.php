@@ -34,7 +34,7 @@ class MerchantProductController extends Controller
             'name' => 'required|string|max:255',
             'price' => 'required|numeric|min:0|max:99999.99',
             'description' => 'nullable|string|max:1000',
-            'image_url' => 'nullable|string|max:500',
+            'image_url' => ['nullable', 'string', 'max:500', 'regex:#^(https://|/storage/)#i'],
             'is_available' => 'nullable|boolean',
         ]);
 
@@ -89,9 +89,16 @@ class MerchantProductController extends Controller
             'name' => 'sometimes|string|max:255',
             'price' => 'sometimes|numeric|min:0|max:99999.99',
             'description' => 'nullable|string|max:1000',
-            'image_url' => 'nullable|string|max:500',
+            'image_url' => ['nullable', 'string', 'max:500', 'regex:#^(https://|/storage/)#i'],
             'is_available' => 'sometimes|boolean',
         ]);
+
+        if (! empty($validated['category_id']) && ! $store->categories()->where('id', $validated['category_id'])->exists()) {
+            return response()->json([
+                'success' => false,
+                'error' => ['code' => 'INVALID_CATEGORY', 'message' => 'القسم غير تابع لهذا المتجر'],
+            ], 422);
+        }
 
         if (isset($validated['price'])) {
             $validated['price'] = number_format((float) $validated['price'], 2, '.', '');
