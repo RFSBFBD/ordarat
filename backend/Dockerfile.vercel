@@ -44,4 +44,4 @@ ENV APP_ENV=production \
 # Vercel containers serve HTTP on port 80 or $PORT
 EXPOSE 80
 
-CMD ["sh", "-c", "mkdir -p /tmp/storage/framework/cache /tmp/storage/framework/sessions /tmp/storage/framework/views /tmp/storage/logs && frankenphp php-server --root public/ --listen :${PORT:-80}"]
+CMD ["sh", "-c", "mkdir -p /tmp/storage/framework/cache /tmp/storage/framework/sessions /tmp/storage/framework/views /tmp/storage/logs && (php artisan migrate --force --no-interaction || echo "migrate failed, serving anyway") && frankenphp php-server --root public/ --listen :${PORT:-80}"]
